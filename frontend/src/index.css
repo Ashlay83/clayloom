@@ -94,3 +94,33 @@ textarea[aria-invalid='true'] { border-color: #b00020; }
 .is-cancelled .order-total span:last-child {
   text-decoration: line-through;
 }
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.admin-nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.admin-nav a.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.admin-user {
+  margin-left: auto; /* pushes this group to the right */
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-main {
+  padding: 1rem;
+}

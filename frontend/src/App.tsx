@@ -6,6 +6,11 @@ import  Cart from './pages/Cart.tsx';
 import Checkout from './pages/Checkout.tsx';
 import OrderConfirmation from './pages/OrderConfirmation.tsx';
 import TrackOrder from './pages/TrackOrder.tsx';
+import AdminLogin from './pages/AdminLogin.tsx';
+import ProtectedRoute from './components/ProtectedRoute.tsx';
+import AdminLayout from './components/AdminLayout.tsx';
+import AdminHome from './pages/AdminHome.tsx';
+
 
 function App() {
   return (
@@ -17,6 +22,9 @@ function App() {
         <Route path="/checkout" element={<Checkout/>}/>
         <Route path="/order-confirmation" element={<OrderConfirmation/>} />
         <Route path='/track' element={<TrackOrder/>}/>
+        <Route path="/admin/login" element={<AdminLogin />} />
+        
+        
         <Route
           path="*"
           element={
@@ -26,6 +34,14 @@ function App() {
           }
         />
       </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/admin" element={<AdminHome />} />
+          <Route path="/admin/orders" element={<p>Orders (coming in Task 10)</p>} />
+          <Route path="/admin/products" element={<p>Products (coming in Task 11)</p>} />
+        </Route>
+      </Route>
+
     </Routes>
   );
 }

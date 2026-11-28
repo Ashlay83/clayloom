@@ -1,8 +1,10 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 
+
 export default function Layout() {
   const { count } = useCart();
+  
 
   return (
     <>

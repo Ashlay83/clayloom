@@ -1,3 +1,5 @@
+import { ApiError } from "./error";
+
 export type OrderInput ={
     customer: {name:string ; phone: string; address:string};
     items:{productId:string; quantity:number;}[];
@@ -9,14 +11,7 @@ export type OrderCreated={
     total: number;
 };
 
-export class ApiError extends Error{
-    details:string[];
-    constructor(message:string, details:string[]=[]){
-        super(message);
-        this.name= 'ApiError';
-        this.details= details;
-    }
-}
+
 
 export const createOrder = async(input:OrderInput):Promise<OrderCreated>=>{
     const response = await fetch('/api/orders',{
