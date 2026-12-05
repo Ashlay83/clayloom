@@ -18,3 +18,27 @@ export const PROGRESS_STEPS: Exclude<OrderStatus, 'cancelled'>[] = [
   'shipped',
   'delivered',
 ];
+export const ALL_STATUSES: OrderStatus[] = [...PROGRESS_STEPS, 'cancelled'];
+export const isOrderStatus = (value:unknown):value is OrderStatus=>
+  typeof value==='string'&&(ALL_STATUSES as string[]).includes(value);
+
+
+export const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  new:         ['confirmed', 'cancelled'],
+  confirmed:   ['in_progress', 'cancelled'],
+  in_progress: ['ready', 'cancelled'],
+  ready:       ['shipped'],
+  shipped:     ['delivered'],
+  delivered:   [],
+  cancelled:   [],
+};
+
+export const ACTION_LABELS: Record<OrderStatus, string> = {
+  new:         'Reopen',
+  confirmed:   'Confirm order',
+  in_progress: 'Start making',
+  ready:       'Mark ready',
+  shipped:     'Mark shipped',
+  delivered:   'Mark delivered',
+  cancelled:   'Cancel order',
+};

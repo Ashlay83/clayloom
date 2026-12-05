@@ -1,9 +1,12 @@
 import {Link,NavLink,Outlet,useNavigate}from 'react-router-dom';
 import {useAuth} from '../context/AuthContext';
+import { useNewOrderCount } from '../hooks/useNewOrderCount';
 
 function AdminLayout(){
     const {user,signOut}=useAuth();
     const navigate = useNavigate();
+
+    const newCount = useNewOrderCount();
 
     const handleLogout =()=>{
         signOut();
@@ -18,7 +21,9 @@ function AdminLayout(){
 
         <nav className="admin-nav">
           <NavLink to="/admin" end>Dashboard</NavLink>
-          <NavLink to="/admin/orders">Orders</NavLink>
+          <NavLink to="/admin/orders">
+              Orders{newCount ? <span className="count-badge">{newCount}</span> : null}
+            </NavLink>
           <NavLink to="/admin/products">Products</NavLink>
         </nav>
 

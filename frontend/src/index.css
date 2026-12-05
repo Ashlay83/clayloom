@@ -124,3 +124,141 @@ textarea[aria-invalid='true'] { border-color: #b00020; }
 .admin-main {
   padding: 1rem;
 }
+
+.admin-orders {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.admin-order {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.admin-order header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-order ul {
+  padding-left: 1.2rem;
+}
+
+.badge {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eee;
+  white-space: nowrap;
+}
+
+.badge-new         { background: #fff3cd; }
+.badge-confirmed   { background: #d1e7ff; }
+.badge-in_progress { background: #e2d9f3; }
+.badge-ready       { background: #d2f4ea; }
+.badge-shipped     { background: #cff4fc; }
+.badge-delivered   { background: #d1e7dd; }
+.badge-cancelled   { background: #f8d7da; }
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filter-bar button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #bbb;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.filter-bar button[aria-pressed='true'] {
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.order-actions button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #222;
+  border-radius: 6px;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+}
+
+.order-actions button.danger {
+  background: #fff;
+  color: #c62828;
+  border-color: #c62828;
+}
+
+.order-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.order-details {
+  margin: 0.5rem 0;
+}
+
+.order-details summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.order-details dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.order-details dt {
+  color: #666;
+}
+
+.order-details dd {
+  margin: 0;
+}
+
+.multiline {
+  white-space: pre-wrap; /* keep line breaks from the address box */
+}
+
+.contact-links {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.contact-links a {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #25d366;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #128c4a;
+}
+
+.count-badge {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: normal;
+}

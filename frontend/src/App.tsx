@@ -10,6 +10,7 @@ import AdminLogin from './pages/AdminLogin.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
 import AdminLayout from './components/AdminLayout.tsx';
 import AdminHome from './pages/AdminHome.tsx';
+import AdminOrders from './pages/AdminOrders.tsx';
 
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminHome />} />
-          <Route path="/admin/orders" element={<p>Orders (coming in Task 10)</p>} />
+          <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/products" element={<p>Products (coming in Task 11)</p>} />
         </Route>
       </Route>
