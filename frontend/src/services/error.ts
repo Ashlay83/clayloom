@@ -13,3 +13,12 @@ export class UnauthorizedError extends Error {
     this.name = 'UnauthorizedError';
   }
 }
+export async function readApiError(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as
+    | { error?: string; details?: string[] }
+    | null;
+  return new ApiError(
+    body?.error ?? `Request failed (${response.status})`,
+    body?.details ?? [],
+  );
+}

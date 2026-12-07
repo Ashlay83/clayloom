@@ -1,6 +1,6 @@
-import {ApiError} from './error'
 import type {OrderStatus} from './orders';
 import {  type AuthFetch } from '../context/AuthContext';
+import { readApiError } from './error';
 
 export type AdminOrderItem ={
     productId:string;
@@ -22,17 +22,13 @@ export type AdminOrder ={
     updatedAt:string;
 };
 
-async function readError(response:Response):Promise<ApiError>{
-    const body =(await response.json().catch(()=>null )) as {error?:string} | null;
-    return new ApiError(body?.error??`Request failed(${response.status})`);
 
-}
 
 export const getAdminOrders = async(authFetch :AuthFetch, status?:OrderStatus,) : Promise<AdminOrder[]> =>{
     const query = status ? `?status=${encodeURIComponent(status)}`:'';
     const response= await authFetch(`/api/orders${query}`);
 
-    if(!response.ok) throw await readError(response);
+    if(!response.ok) throw await readApiError(response);
     return response.json() as Promise<AdminOrder[]>;
 };
 
@@ -43,6 +39,6 @@ export const updateOrderStatus = async (authfetch:AuthFetch,id:string,status:Ord
         body:JSON.stringify({status}),
     });
 
-    if(!response.ok) throw await readError(response);
+    if(!response.ok) throw await readApiError(response);
     return response.json()as Promise<AdminOrder>;
 }
