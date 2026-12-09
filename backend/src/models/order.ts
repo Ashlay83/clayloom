@@ -6,12 +6,25 @@ export interface ICustomer {
   address: string;
 }
 
+export const CUSTOM_CATEGORIES = ['hamper', 'keychain', 'crochet','other'] as const;
+export type CustomCategory = (typeof CUSTOM_CATEGORIES)[number];
+
+export interface IReferencePhoto {
+  url:string;
+  publicId:string;
+  
+}
+
 export interface IOrderItem {
   productId?: Types.ObjectId;
   name: string;
-  unitPrice: number;
+  unitPrice?: number | undefined;
   quantity: number;
   customNote?: string | undefined;
+  customCategory?: CustomCategory | undefined;
+  otherType?:string|undefined;
+  budget?: number | undefined;
+  referencePhotos?: IReferencePhoto[] | undefined;
 }
 
 export enum OrderStatus {
@@ -45,13 +58,25 @@ const customerSchema = new Schema<ICustomer>(
   { _id: false }
 );
 
+const referencePhotoSchema = new Schema<IReferencePhoto>(
+  {
+    url:{type:String,required:true},
+    publicId:{type:String,required:true},
+  },
+  {_id:false}
+);
+
 const orderItemSchema = new Schema<IOrderItem>(
   {
     productId: { type: Schema.Types.ObjectId, ref: "Product", required: false },
     name: { type: String, required: true },
-    unitPrice: { type: Number, required: true, min: 0 },
+    unitPrice: { type: Number, min: 0 }, 
     quantity: { type: Number, required: true, min: 1 },
     customNote: { type: String },
+    customCategory: { type: String, enum: [...CUSTOM_CATEGORIES] },
+    otherType: { type: String, trim: true, maxlength: 60 },
+    budget: { type: Number, min: 0 },
+    referencePhotos: { type: [referencePhotoSchema], default: undefined },
   },
   { _id: false }
 );

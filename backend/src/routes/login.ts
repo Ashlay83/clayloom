@@ -3,13 +3,14 @@ import { User } from '../models/user.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { jwt_secret } from '../config.js';
+import { loginSchema } from '../schemas/login.js';
 
 
 const router = express.Router();
 
 router.post('/', async(req,res)=>{
 
-    const {username,password} = await req.body;
+    const {username,password} = loginSchema.parse(req.body);
     const user = await User.findOne({username});
     const ok = user ? await bcrypt.compare(password, user.passwordHash): false;
 

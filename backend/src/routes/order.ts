@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import { Order, type IOrder , OrderStatus} from '../models/order.js';
+import { Order, type IOrder , OrderStatus,type CustomCategory} from '../models/order.js';
 import { Product } from '../models/product.js';
 import { requireAuth } from '../middlewares/auth.js';
-import { createOrderSchema,updateStatusSchema} from '../schemas/order.js';
+import { createOrderSchema,createCustomOrderSchema,updateStatusSchema,setPriceSchema} from '../schemas/order.js';
 import { canTransition } from '../utils/orderStatus.js';
 import { generateOrderCode } from '../utils/orderCode.js';
+
 
 
 const router = Router();
@@ -20,6 +21,12 @@ async function createOrder(data: Pick<IOrder, 'customer' | 'items' | 'notes'>) {
     }
   }
 }
+const CUSTOM_ITEM_NAMES: Record<CustomCategory, string> = {
+  hamper: 'Custom hamper',
+  keychain: 'Custom keychain',
+  crochet: 'Custom crochet piece',
+  other:'Custom Order'
+};
 
 // PUBLIC: customer places an order
 router.post('/', async (req, res) => {
@@ -59,8 +66,34 @@ router.post('/', async (req, res) => {
   res.status(201).json({ code: order.code, total });
 });
 
+// PUBLIC: customer sends a custom (hamper) request. No price yet: the admin quotes it later.
+router.post('/custom', async (req, res) => {
+  const input = createCustomOrderSchema.parse(req.body);
+  const itemName =
+    input.category === 'other' && input.otherType
+      ? `Custom ${input.otherType}`
+      : CUSTOM_ITEM_NAMES[input.category];
+  const order = await createOrder({
+    customer: input.customer,
+    items: [
+      {
+        name: itemName,
+        customCategory: input.category,
+        otherType: input.category === 'other' ? input.otherType : undefined,
+        quantity: 1,
+        customNote: input.description,
+        budget: input.budget,
+        referencePhotos: input.referencePhotos,
+      },
+    ],
+    notes: input.notes,
+  });
+
+  res.status(201).json({ code: order.code });
+});
+
 // ADMIN: list orders, optional ?status=new, newest first
-router.get('/', requireAuth, async (req, res) => {
+router.get('/',requireAuth, async (req, res) => {
   const { status } = req.query;
   const filter: { status?: OrderStatus } = {};
 
@@ -92,12 +125,25 @@ router.get('/track/:code', async (req, res) => {
     res.status(404).json({ error: 'Order not found' });
     return;
   }
+  const items = order.items.map((item) => ({
+    name: item.name,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice ?? null, // null = "to be quoted"
+    customNote: item.customNote ?? null,
+    isCustom: !item.productId,
+  }));
+
+  // null while any item still has no price
+  const total = items.some((i) => i.unitPrice === null)
+    ? null
+    : items.reduce((sum, i) => sum + (i.unitPrice ?? 0) * i.quantity, 0);
 
   res.json({
     code: order.code,
     status: order.status,
     paid: order.paid,
-    items: order.items,
+    items,
+    total,
     createdAt: (order as any).createdAt,
   });
 });
@@ -116,8 +162,41 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
     res.status(400).json({ error: `Cannot move order from ${order.status} to ${newStatus}` });
     return;
   }
+  
+
+    const hasUnpricedItem = order.items.some((i) => i.unitPrice === undefined);
+  if (newStatus === OrderStatus.Confirmed && hasUnpricedItem) {
+    res.status(400).json({ error: 'Set a price before confirming this order' });
+    return;
+  }
 
   order.status = newStatus;
+  await order.save();
+  res.json(order);
+});
+
+// ADMIN: set (or change) the price of a custom request while it is still "new"
+router.patch('/:id/price', requireAuth, async (req, res) => {
+  const { price } = setPriceSchema.parse(req.body);
+
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    res.status(404).json({ error: 'Order not found' });
+    return;
+  }
+
+  const item = order.items.find((i) => !i.productId);
+  if (!item) {
+    res.status(400).json({ error: 'Only custom requests can be priced' });
+    return;
+  }
+
+  if (order.status !== OrderStatus.New) {
+    res.status(400).json({ error: 'The price can only be changed while the request is new' });
+    return;
+  }
+
+  item.unitPrice = price;
   await order.save();
   res.json(order);
 });

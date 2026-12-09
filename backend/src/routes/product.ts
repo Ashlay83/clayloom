@@ -3,6 +3,7 @@ import {Product} from '../models/product.js'
 import { requireAuth } from '../middlewares/auth.js';
 import { createProductSchema, updateProductSchema } from '../schemas/product.js';
 import { withoutUndefined } from '../utils/object.js';
+import { releaseImage } from '../utils/productImages.js';
 
 const router = express.Router();
 
@@ -23,6 +24,12 @@ router.get('/:id',async(req,res)=>{
 });
 
 
+router.post('/', requireAuth, async (req, res) => {
+  const input = createProductSchema.parse(req.body);
+  const product = await Product.create(withoutUndefined(input));
+  res.status(201).json(product);
+});
+
 
 router.patch('/:id',requireAuth,async(req , res)=>{
     const changes = updateProductSchema.parse(req.body);
@@ -32,11 +39,25 @@ router.patch('/:id',requireAuth,async(req , res)=>{
         res.status(404).json({error:'Error Product Not Found'});
         return;
     }
+    const oldPublicId = product.image?.publicId;
 
-    product.set(withoutUndefined(changes));
+    const { image, ...rest } = changes;
+    product.set(withoutUndefined(rest));
+    if (image === null) {
+        product.set('image', undefined);
+    } else if (image) {
+        product.set('image', image);
+    }
     await product.save();
 
+    const imageChanged =
+        image === null || (image !== undefined && image.publicId !== oldPublicId);
+    if (oldPublicId && imageChanged) {
+        await releaseImage(oldPublicId);
+    }
+
     res.json(product);
+    
 })
 
 router.delete('/:id', requireAuth, async (req, res) => {
@@ -45,6 +66,10 @@ router.delete('/:id', requireAuth, async (req, res) => {
   if (!deleted) {
     res.status(404).json({ error: 'Error Product Not Found' });
     return;
+  }
+
+  if (deleted.image) {
+    await releaseImage(deleted.image.publicId);
   }
 
   res.status(204).end();
