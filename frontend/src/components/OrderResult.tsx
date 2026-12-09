@@ -9,7 +9,6 @@ type Props ={
 
 export default function OrderResult({order}:Props){
     const info = STATUS_INFO[order.status];
-    const total = order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
     const isCancelled = order.status === 'cancelled';
 
     return(
@@ -32,22 +31,26 @@ export default function OrderResult({order}:Props){
 
             <ul className="order-items">
                 {order.items.map((item, index) => (
-                    <li key={`${item.productId}-${index}`}>
+                    <li key={`${item.name}-${index}`}>
                         <span>
                             {item.name} × {item.quantity}
                             {item.customNote && <small> ({item.customNote})</small>}
                         </span>
-                        <span>{formatPrice(item.unitPrice * item.quantity)}</span>
+                        <span>
+                            {item.unitPrice === null ? 'To be quoted' : formatPrice(item.unitPrice * item.quantity)}
+                        </span>
                     </li>
                 ))}
             </ul>
-
             <p className="order-total">
-                <span>Total</span>
-                <span>{formatPrice(total)}</span>
+                <span>Total:</span>
+                <span>{order.total === null ? ' Price pending' : formatPrice(order.total)}</span>
             </p>
 
-            {!isCancelled&&<p>Payment: {order.paid ? 'Paid' : 'Not paid yet'}</p>}
+            {!isCancelled && order.total === null && (
+                <p>We'll message you on WhatsApp with a price for your request.</p>
+            )}
+            
         </section>
     )
 }

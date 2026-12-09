@@ -1,6 +1,7 @@
  import {useQuery} from '@tanstack/react-query'
  import { getProducts } from '../services/products'
  import ProductCard  from '../components/ProductCard'
+ 
 
  const Catalog=()=>{
     const {data:products, isPending, isError,error}= useQuery({
@@ -16,8 +17,10 @@
         <section className='catalog'>
             <h1>Shop</h1>
             <div className='product-grid'>
+                
                 {products.map((product) => (
           <ProductCard key={product.id} product={product} />
+          
         ))}
             </div>
              </section>

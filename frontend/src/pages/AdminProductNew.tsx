@@ -27,7 +27,11 @@ function AdminProductNew() {
         isPending={createMutation.isPending}
         error={createMutation.error}
         onSubmit={(values) =>
-          createMutation.mutate({ ...values, description: values.description || undefined })
+          createMutation.mutate({
+            ...values,
+            description: values.description || undefined,
+            image: values.image ?? undefined,
+          })
         }
       />
     </section>

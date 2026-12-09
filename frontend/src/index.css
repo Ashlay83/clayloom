@@ -399,3 +399,112 @@ textarea[aria-invalid='true'] { border-color: #b00020; }
   opacity: 0.5;
   cursor: wait;
 }
+
+.image-preview {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.image-preview img {
+  max-width: 200px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.product-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f0ebe6;
+}
+
+.product-image-empty {
+  border: 1px dashed #d8cfc6;
+}
+
+/* Custom hamper requests: small additions only. The full styling pass comes in the UI task. */
+
+/* Customer form: photo previews */
+.photo-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.photo-previews li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+/* Customer form + admin card: small square thumbnails */
+.photo-previews img,
+.reference-photos img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* Admin card: row of thumbnails */
+.reference-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Admin card: set price form */
+.price-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.price-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.price-form input {
+  width: 9rem;
+}
+
+.price-form .field-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+
+/* Custom order form: category choice */
+.checkout-form .category-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.checkout-form .category-options legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.checkout-form .category-options label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+}

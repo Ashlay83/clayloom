@@ -2,6 +2,11 @@ import {useState, type ChangeEvent, } from 'react';
 import { productFormSchema,type ProductFormState } from '../schemas/productform';
 import { PRODUCT_CATEGORIES, type ProductInput } from '../services/adminProducts';
 import { ApiError } from '../services/error';
+import { useMutation } from '@tanstack/react-query';
+import { useAuthFetch } from '../context/AuthContext';
+import { uploadProductImage } from '../services/upload';
+import type { ProductImage } from '../types';
+import ImagePicker from './ImagePicker';
 
 
 type FieldName = 'name'|'price'|'description'|'category';
@@ -14,18 +19,55 @@ const EMPTY_FORM: ProductFormState = {
     category:'other',
     inStock:true,
 };
-
 type Props = {
-    initialValues?: ProductFormState;
-    submitLabel:string;
-    isPending:boolean;
-    error:Error|null;
-    onSubmit:(values:ProductInput)=>void;
+  initialValues?: ProductFormState;
+  initialImage?: ProductImage | undefined;
+  submitLabel: string;
+  isPending: boolean;
+  error: Error | null;
+  onSubmit: (values: ProductFormValues) => void;
 };
 
-function ProductForm({initialValues,submitLabel,isPending,error,onSubmit}:Props){
+const IMAGE_TYPES: string[] = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // same limit as the backend
+
+export type ProductFormValues = Omit<ProductInput, 'image'> & { image: ProductImage | null };
+
+function ProductForm({initialValues,initialImage,submitLabel,isPending,error,onSubmit}:Props){
     const [values,setValues]= useState<ProductFormState> (initialValues??EMPTY_FORM);
     const [errors,setErrors]= useState<FieldErrors>({});
+
+    const authFetch = useAuthFetch();
+    const [image, setImage] = useState<ProductImage | null>(initialImage ?? null);
+    const [imageError, setImageError] = useState<string | null>(null);
+
+  const uploadMutation = useMutation({
+    mutationFn: (file: File) => uploadProductImage(authFetch, file),
+    onSuccess: (uploaded) => {
+      setImage(uploaded);
+      setImageError(null);
+    },
+    onError: (err) => {
+      setImageError(
+        err instanceof ApiError
+          ? err.message
+          : "Couldn't upload the image. Check your connection and try again.",
+      );
+    },
+  });
+
+  const handleFile = (file: File) => {
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setImageError('Choose a JPEG, PNG or WebP image');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setImageError('Image is too large (5 MB at most)');
+      return;
+    }
+    setImageError(null);
+    uploadMutation.mutate(file);
+  };
 
     const update =<K extends keyof ProductFormState>(key:K,value:ProductFormState[K])=>{
         setValues((current)=>({...current,[key]:value}))
@@ -46,7 +88,7 @@ function ProductForm({initialValues,submitLabel,isPending,error,onSubmit}:Props)
         }
 
         setErrors({});
-        onSubmit(result.data);
+        onSubmit({...result.data,image});
     };
 
     return(
@@ -88,6 +130,13 @@ function ProductForm({initialValues,submitLabel,isPending,error,onSubmit}:Props)
           ))}
         </select>
       </div>
+        <ImagePicker
+          image={image}
+          isUploading={uploadMutation.isPending}
+          error={imageError}
+          onSelect={handleFile}
+          onRemove={() => setImage(null)}
+        />
 
       <div className="form-field">
         <label htmlFor="description">Description</label>
@@ -129,7 +178,7 @@ function ProductForm({initialValues,submitLabel,isPending,error,onSubmit}:Props)
         </div>
       )}
 
-      <button type="submit" disabled={isPending}>
+      <button type="submit" disabled={isPending||uploadMutation.isPending}>
         {isPending ? 'Saving…' : submitLabel}
       </button>
     </form>

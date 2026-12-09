@@ -1,4 +1,7 @@
-import { ApiError } from "./error";
+import { ApiError ,readApiError} from "./error";
+import type { ReferencePhoto } from "./upload";
+import type { CustomCategory } from "../schemas/customOrder";
+
 
 export type OrderInput ={
     customer: {name:string ; phone: string; address:string};
@@ -29,23 +32,48 @@ export const createOrder = async(input:OrderInput):Promise<OrderCreated>=>{
     return response.json() as Promise<OrderCreated>;
 };
 
+export type CustomOrderInput = {
+    customer:{name:string;phone:string; address:string};
+    category: CustomCategory;
+    otherType?: string | undefined;
+    description:string;
+    budget:number;
+    referencePhotos:ReferencePhoto[];
+    notes?:string|undefined;
+    
+}
+
+export type CustomOrderCreated = {code:string};
+
+export const createCustomOrder= async(input:CustomOrderInput):Promise<CustomOrderCreated>=>{
+    const response=await fetch('/api/orders/custom',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(input),
+    })
+
+    if(!response.ok) throw await readApiError(response);
+    return response.json()as Promise<CustomOrderCreated>;
+};
+
 export type OrderStatus =
 |'new' |'confirmed'| 'in_progress'|'ready'|'shipped'|'delivered'|'cancelled';
 
 export type TrackedOrderItem = {
-    productId: string;
-    name:string;
-    unitPrice:number;
-    quantity:number;
-    customNote?:string;
+    name: string;
+    unitPrice: number | null; // null = "to be quoted"
+    quantity: number;
+    customNote: string | null;
+    isCustom: boolean;
 };
 
 export type TrackedOrder={
-    code:string;
-    status:OrderStatus;
-    paid:boolean;
-    items:TrackedOrderItem[];
-    createdAt:string;
+    code: string;
+    status: OrderStatus;
+    paid: boolean;
+    items: TrackedOrderItem[];
+    total: number | null; // null while any item has no price
+    createdAt: string;
 };
 
 export class OrderNotFoundError extends Error{

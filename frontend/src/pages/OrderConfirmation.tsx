@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { formatPrice } from '../utils/format';
 
-type ConfirmationState = { code: string; total: number };
+type ConfirmationState = { code: string; total: number|null };
 
 function isConfirmationState(value: unknown): value is ConfirmationState {
   return (
@@ -10,7 +10,7 @@ function isConfirmationState(value: unknown): value is ConfirmationState {
     'code' in value &&
     typeof value.code === 'string' &&
     'total' in value &&
-    typeof value.total === 'number'
+    (value.total === null || typeof value.total === 'number')
   );
 }
 
@@ -29,10 +29,14 @@ export default function OrderConfirmation() {
 
   return (
     <section className="confirmation">
-      <h1>Thank you, your order is placed!</h1>
-      <p>Your order code:</p>
+      <h1>{state.total === null ? 'Thank you, your request is received!' : 'Thank you, your order is placed!'}</h1>
+       <p>Your order code:</p>
       <p className="order-code">{state.code}</p>
-      <p>Total: {formatPrice(state.total)}</p>
+      {state.total === null ? (
+        <p>We'll message you on WhatsApp with a price. Nothing is charged until you agree.</p>
+      ) : (
+        <p>Total: {formatPrice(state.total)}</p>
+      )}
       <p>
         Save this code. You'll need it, along with the phone number you ordered with, to
         check your order's status.

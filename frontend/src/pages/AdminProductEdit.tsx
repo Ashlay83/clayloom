@@ -1,20 +1,23 @@
 import { Link,useNavigate,useParams } from "react-router-dom";
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import { useAuthFetch } from "../context/AuthContext";
-import { updateProduct ,type ProductChanges,type ProductInput} from "../services/adminProducts";
+import { updateProduct ,type ProductChanges} from "../services/adminProducts";
 import { getProduct } from "../services/products";
 import type { Product } from "../types";
 import type { ProductFormState } from "../schemas/productform";
-import ProductForm from "../components/ProductForm";
+import ProductForm,{type ProductFormValues} from "../components/ProductForm";
 
 
-function getChanges(product: Product, values: ProductInput): ProductChanges {
+function getChanges(product: Product, values: ProductFormValues): ProductChanges {
   const changes: ProductChanges = {};
   if (values.name !== product.name) changes.name = values.name;
   if (values.price !== product.price) changes.price = values.price;
   if (values.description !== product.description) changes.description = values.description;
   if (values.category !== product.category) changes.category = values.category;
   if (values.inStock !== product.inStock) changes.inStock = values.inStock;
+  if ((values.image?.publicId ?? null) !== (product.image?.publicId ?? null)) {
+  changes.image = values.image;
+}
   return changes;
 }
 
@@ -49,7 +52,7 @@ function AdminProductEdit() {
     },
   });
 
-  const handleSubmit = (values: ProductInput) => {
+  const handleSubmit = (values: ProductFormValues) => {
     if (!productQuery.data) return;
 
     const changes = getChanges(productQuery.data, values);
@@ -77,6 +80,7 @@ function AdminProductEdit() {
         <ProductForm
           key={productQuery.data.id}
           initialValues={toFormState(productQuery.data)}
+          initialImage={productQuery.data.image}
           submitLabel="Save changes"
           isPending={updateMutation.isPending}
           error={updateMutation.error}

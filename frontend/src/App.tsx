@@ -14,6 +14,7 @@ import AdminOrders from './pages/AdminOrders.tsx';
 import AdminProducts from './pages/AdminProducts.tsx';
 import AdminProductNew from './pages/AdminProductNew.tsx';
 import AdminProductEdit from './pages/AdminProductEdit.tsx';
+import CustomOrder from './pages/CustomOrder.tsx';
 
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/order-confirmation" element={<OrderConfirmation/>} />
         <Route path='/track' element={<TrackOrder/>}/>
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/custom-order" element={<CustomOrder />} />
         
         
         <Route

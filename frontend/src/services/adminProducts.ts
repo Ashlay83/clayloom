@@ -1,6 +1,6 @@
 import type {AuthFetch} from '../context/AuthContext'
 import { readApiError } from './error'
-import type { Product } from '../types'
+import type { Product ,ProductImage} from '../types'
 
 export const PRODUCT_CATEGORIES = ['crochet','keychain','other']as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -11,9 +11,12 @@ export type ProductInput ={
     description?:string |undefined;
     category?:ProductCategory | undefined;
     inStock?:boolean |undefined;
+    image?:ProductImage|undefined;
 }
 
-export type ProductChanges = Partial<ProductInput>;
+export type ProductChanges = Partial<Omit<ProductInput, 'image'>> & {
+  image?: ProductImage | null | undefined;
+};
 
 export const createProduct = async(
     authFetch: AuthFetch,
@@ -23,8 +26,11 @@ export const createProduct = async(
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify(input),
+    
     });
+    
     if(!response.ok)throw await readApiError(response);
+    
     return response.json()as Promise<Product>;
 };
 
@@ -47,7 +53,7 @@ export const deleteProduct = async(
     authFetch:AuthFetch,
     id:string
 ):Promise<void>=>{
-    const response= await authFetch(`api/product/${encodeURIComponent(id)}`,{
+    const response= await authFetch(`/api/products/${encodeURIComponent(id)}`,{
         method:'DELETE',
     });
 

@@ -1,14 +1,20 @@
 import type {OrderStatus} from './orders';
 import {  type AuthFetch } from '../context/AuthContext';
 import { readApiError } from './error';
+import type { ReferencePhoto } from './upload';
+import type { CustomCategory } from '../schemas/customOrder';
 
-export type AdminOrderItem ={
-    productId:string;
-    name:string;
-    unitPrice:number;
-    quantity:number;
-    customNote?:string;
-}
+export type AdminOrderItem = {
+    productId?: string; // missing = custom request
+    name: string;
+    unitPrice?: number; // missing = price pending
+    quantity: number;
+    customNote?: string;
+    customCategory?: CustomCategory;
+    otherType?: string;
+    budget?: number;
+    referencePhotos?: ReferencePhoto[];
+};
 
 export type AdminOrder ={
     id:string;
@@ -42,3 +48,14 @@ export const updateOrderStatus = async (authfetch:AuthFetch,id:string,status:Ord
     if(!response.ok) throw await readApiError(response);
     return response.json()as Promise<AdminOrder>;
 }
+
+export const setOrderPrice = async (authFetch: AuthFetch, id: string, price: number): Promise<AdminOrder> => {
+    const response = await authFetch(`/api/orders/${encodeURIComponent(id)}/price`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ price }),
+    });
+
+    if (!response.ok) throw await readApiError(response);
+    return response.json() as Promise<AdminOrder>;
+};
