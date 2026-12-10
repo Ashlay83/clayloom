@@ -4,11 +4,12 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { jwt_secret } from '../config.js';
 import { loginSchema } from '../schemas/login.js';
+import { loginLimiter } from '../middlewares/rateLimit.js';
 
 
 const router = express.Router();
 
-router.post('/', async(req,res)=>{
+router.post('/',loginLimiter, async(req,res)=>{
 
     const {username,password} = loginSchema.parse(req.body);
     const user = await User.findOne({username});

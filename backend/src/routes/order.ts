@@ -5,6 +5,7 @@ import { requireAuth } from '../middlewares/auth.js';
 import { createOrderSchema,createCustomOrderSchema,updateStatusSchema,setPriceSchema} from '../schemas/order.js';
 import { canTransition } from '../utils/orderStatus.js';
 import { generateOrderCode } from '../utils/orderCode.js';
+import { customOrderLimiter, orderLimiter, trackLimiter } from '../middlewares/rateLimit.js';
 
 
 
@@ -29,7 +30,7 @@ const CUSTOM_ITEM_NAMES: Record<CustomCategory, string> = {
 };
 
 // PUBLIC: customer places an order
-router.post('/', async (req, res) => {
+router.post('/',orderLimiter, async (req, res) => {
   const input = createOrderSchema.parse(req.body);
 
   const ids: string[] = [];
@@ -67,7 +68,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUBLIC: customer sends a custom (hamper) request. No price yet: the admin quotes it later.
-router.post('/custom', async (req, res) => {
+router.post('/custom',customOrderLimiter, async (req, res) => {
   const input = createCustomOrderSchema.parse(req.body);
   const itemName =
     input.category === 'other' && input.otherType
@@ -110,12 +111,12 @@ router.get('/',requireAuth, async (req, res) => {
 });
 
 // PUBLIC: customer tracks an order with code + phone
-router.get('/track/:code', async (req, res) => {
+router.get('/track/:code',trackLimiter, async (req, res) => {
   const { phone } = req.query;
   const order =
     typeof phone === 'string'
       ? await Order.findOne({
-          code: req.params.code.toUpperCase(),
+          code: String(req.params.code).toUpperCase(),
           'customer.phone': phone.trim(),
         })
       : null;

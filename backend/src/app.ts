@@ -6,7 +6,7 @@ import { router as ordersRouter } from './routes/order.js';
 import { router as uploadRouter } from './routes/upload.js';
 
 const app = express();
-
+app.set('trust-proxy',1);
 app.use(express.json());
 
 app.get('/api/health',(req,res)=>{
